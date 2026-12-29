@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -22,5 +23,29 @@ pipeline {
                 sh 'docker images day28-devops-app'
             }
         }
+
+        stage('Deploy Application') {
+            steps {
+                echo 'Deploying application using Docker'
+                sh '''
+                    docker rm -f day28-devops-cd-container 2>/dev/null || true
+                    docker run -d \
+                      --name day28-devops-cd-container \
+                      -p 8091:80 \
+                      day28-devops-app:jenkins
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    docker inspect -f '{{.State.Running}}' day28-devops-cd-container
+                    docker ps --filter name=day28-devops-cd-container
+                '''
+            }
+        }
     }
 }
+
+
